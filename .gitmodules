@@ -1,0 +1,3 @@
+[submodule "docs/opendesk-server-docs"]
+	path = docs/opendesk-server-docs
+	url = https://github.com/zuiyu1998/opendesk-server-docs
