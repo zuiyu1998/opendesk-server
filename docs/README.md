@@ -4,9 +4,20 @@
 
 | 文档 | 内容 |
 | --- | --- |
-| [architecture.md](architecture.md) | 项目结构、模块划分与后续演进方向 |
-| [development.md](development.md) | 本地环境、构建、运行与代码规范 |
-| [opendesk-server-docs/](opendesk-server-docs/README.md) | 外部文档子模块，含接口、隧道、中继、部署等说明 |
+| [architecture.md](architecture.md) | 代码结构、运行时模型、关键不变量与未实现项 |
+| [development.md](development.md) | 构建、测试、CLI 运行、目录与提交约定 |
+| [opendesk-server-docs/](opendesk-server-docs/README.md) | 外部规范子模块：线协议、ID 服务、中继、隧道、部署 |
+
+## 快速开始
+
+```powershell
+cargo test                       # 65 个测试（39 单元 + 26 集成）
+cargo run -- relay --port 47822 --tcp-port 47823
+cargo run -- id-server --port 47821 --relay <relay>:47822
+```
+
+协议细节以子模块 `opendesk-server-docs/api.md` 为准；本仓库实现与之对应的线格式测试向量
+（`tests/wire_vectors.rs`）。
 
 ## 子模块
 
