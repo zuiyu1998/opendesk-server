@@ -220,12 +220,21 @@ mod tests {
 
     #[test]
     fn secret_roundtrip() {
-        let dir = std::env::temp_dir().join(format!("opendesk-config-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
+        let dir = test_dir("config");
         let first = load_or_create_secret(&dir).expect("生成 secret");
         assert_eq!(first.len(), ticket::SECRET_HEX_LEN);
         let second = load_or_create_secret(&dir).expect("读取 secret");
         assert_eq!(first, second);
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// 工作区内可写目录（不依赖系统 `%TEMP%` 的权限）。
+    fn test_dir(tag: &str) -> std::path::PathBuf {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("target")
+            .join("test-tmp")
+            .join(format!("{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        dir
     }
 }

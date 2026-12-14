@@ -13,9 +13,18 @@ const RELAY_TCP: &str = "203.0.113.1:443";
 const ID: &str = "123456789";
 
 fn cert_key(tag: &str) -> tls::CertKey {
-    let dir = std::env::temp_dir().join(format!("opendesk-id-it-{tag}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+    let dir = test_dir(tag);
     tls::load_or_create(&dir).expect("生成测试证书")
+}
+
+/// 工作区内可写目录（不依赖系统 `%TEMP%` 的权限）。
+fn test_dir(tag: &str) -> std::path::PathBuf {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("target")
+        .join("test-tmp")
+        .join(format!("id-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    dir
 }
 
 fn start_id(tag: &str, bind: &str, lease: Duration, relay: Option<IdRelay>) -> IdServer {

@@ -209,8 +209,7 @@ mod tests {
 
     #[test]
     fn generates_and_reloads_certificate() {
-        let dir = std::env::temp_dir().join(format!("opendesk-tls-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
+        let dir = test_dir("tls");
         let first = load_or_create(&dir).expect("生成证书");
         assert!(dir.join(CERT_FILE).is_file());
         assert!(dir.join(KEY_FILE).is_file());
@@ -223,5 +222,15 @@ mod tests {
             assert!(tls_client_config(alpn).is_ok());
         }
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// 工作区内可写目录（不依赖系统 `%TEMP%` 的权限）。
+    fn test_dir(tag: &str) -> std::path::PathBuf {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("target")
+            .join("test-tmp")
+            .join(format!("{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        dir
     }
 }
