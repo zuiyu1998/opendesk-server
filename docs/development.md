@@ -46,6 +46,17 @@ cargo run -- id-server --bind 0.0.0.0 --port 47821 --relay <relay>:47822
 cargo run -- gen-secret
 ```
 
+## Docker
+
+```powershell
+docker compose up -d --build    # ID 服务 + 中继，共享数据卷
+docker compose logs -f relay
+docker compose down
+```
+
+镜像为多阶段构建（`rust:slim-bookworm` → `debian:bookworm-slim`），
+端口、`RELAY_ADVERTISE`、限速等通过 `.env` 配置；完整说明见 [docker.md](docker.md)。
+
 `relay.secret` 与自签证书（`cert.der`/`key.der`）位于数据目录：
 `--home <DIR>`，否则 `$OPENDESK_HOME`，最后回退到 `./data`。ID 服务与中继必须共享同一个 `relay.secret`。
 

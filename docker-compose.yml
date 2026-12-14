@@ -1,0 +1,74 @@
+# 一键部署：ID 服务 + 中继（同一镜像，两个进程）。
+#
+#   docker compose up -d --build
+#
+# 两个服务共用 opendesk-data 卷，从而共享 relay.secret 与自签证书。
+name: opendesk
+
+x-opendesk-env: &opendesk-env
+  OPENDESK_HOME: /data
+  RUST_LOG: ${RUST_LOG:-info}
+
+services:
+  relay:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: opendesk-server:local
+    container_name: opendesk-relay
+    command:
+      - relay
+      - --bind
+      - 0.0.0.0
+      - --port
+      - "47822"
+      - --tcp-port
+      - "47823"
+      - --max-sessions
+      - "${RELAY_MAX_SESSIONS:-1024}"
+      - --max-bandwidth-mbps
+      - "${RELAY_MAX_BANDWIDTH_MBPS:-0}"
+    environment:
+      <<: *opendesk-env
+    ports:
+      - "${RELAY_QUIC_PORT:-47822}:47822/udp"
+      - "${RELAY_TCP_PORT:-47823}:47823/tcp"
+    volumes:
+      - opendesk-data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  id-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: opendesk-server:local
+    container_name: opendesk-id
+    # 对外通告的中继地址必须与宿主发布端口一致，否则客户端会连到错误端口。
+    command:
+      - id-server
+      - --bind
+      - 0.0.0.0
+      - --port
+      - "47821"
+      - --relay
+      - "${RELAY_ADVERTISE:-127.0.0.1}:${RELAY_QUIC_PORT:-47822}"
+      - --relay-tcp
+      - "${RELAY_ADVERTISE:-127.0.0.1}:${RELAY_TCP_PORT:-47823}"
+    depends_on:
+      relay:
+        condition: service_started
+    environment:
+      <<: *opendesk-env
+    ports:
+      - "${ID_PORT:-47821}:47821/udp"
+    volumes:
+      - opendesk-data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  opendesk-data:
+    name: opendesk-data

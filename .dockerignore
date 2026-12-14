@@ -1,0 +1,16 @@
+# 构建上下文裁剪：镜像只需要 Cargo 清单与 src/。
+.git
+.gitignore
+.gitmodules
+.github
+target
+data
+docs
+tests
+scripts
+*.md
+.env
+.env.example
+docker-compose.yml
+docker-compose.*.yml
+Dockerfile
